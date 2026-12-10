@@ -1,33 +1,52 @@
 #include "Meniu.h"
-#include "Transport.h"
-#include "Autobuz.h"
-#include "Avion.h"
-#include "Vapor.h"
-#include "TransportManager.h"
 #include <iostream>
 #include <string>
+#include <vector>
+#include "Autobuz.h"
+#include "Avion.h"
+#include "Croaziera.h"
+#include "Exceptii.h"
 #include "Hotel.h"
 #include "Statistici.h"
+#include "TransportManager.h"
+#include "Vapor.h"
 #include "Vila.h"
-#include <vector>
-#include "Cazare.h"
-#include "AgentieVacante.h"
-#include "Utilizator.h"
-#include "Vacanta.h"
-#include "Croaziera.h"
-#include "CityBreakMunte.h"
-#include "CityBreakPlaja.h"
-#include <memory>
-#include "AutentificareManager.h"
-#include <algorithm>
-#include "Enumerari.h"
+
+namespace {
+    bool citesteDaNu(const std::string& intrebare) {
+        char optiune;
+        do {
+            std::cout << intrebare;
+            std::cin >> optiune;
+            if (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N') {
+                std::cout << "Optiune invalida! Va rugam sa introduceti 'd' sau 'n'.\n";
+            }
+        } while (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N');
+        return optiune == 'd' || optiune == 'D';
+    }
+
+    void afiseazaPretCuReducere(const Transport& transport) {
+        int nrPersoane;
+        char esteCopilChar;
+
+        std::cout << "Cate persoane sunt in grup? ";
+        std::cin >> nrPersoane;
+
+        std::cout << "Este pentru copil? (d/n): ";
+        std::cin >> esteCopilChar;
+        bool esteCopil = (esteCopilChar == 'd' || esteCopilChar == 'D');
+
+        double pretFinal = transport.calculeazaReducere(nrPersoane, esteCopil);
+        std::cout << "Pret final cu reduceri aplicate: " << pretFinal << " lei\n";
+    }
+}
 
 Meniu& Meniu::getInstance() {
     static Meniu instance;
     return instance;
 }
 
-Meniu::Meniu() : utilizator(nullptr),transportCurent(nullptr) {}
+Meniu::Meniu() : utilizator(nullptr), transportCurent(nullptr) {}
 
  void Meniu::rezervaVacanta(AgentieVacante& agentie) {
         int categorie;
@@ -60,19 +79,15 @@ Meniu::Meniu() : utilizator(nullptr),transportCurent(nullptr) {}
         std::cin >> bugetMaxim;
 
         std::cout << "\nVacante disponibile pentru categoria selectata in bugetul specificat:\n";
-        bool existaVacanteInBuget = false;
+        std::vector<std::shared_ptr<Vacanta>> vacanteFiltrate;
         for (const auto& pachet : agentie.getPachete()) {
-            if ((tipVacanta == "Plaja" && dynamic_cast<CityBreakPlaja*>(pachet.get())) ||
-                (tipVacanta == "Munte" && dynamic_cast<CityBreakMunte*>(pachet.get())) ||
-                (tipVacanta == "Croaziera" && dynamic_cast<Croaziera*>(pachet.get()))) {
-                if (pachet->getPret() <= bugetMaxim) {
-                    std::cout << *pachet;
-                    existaVacanteInBuget = true;
-                }
+            if (pachet->getTip() == tipVacanta && pachet->getPret() <= bugetMaxim) {
+                std::cout << *pachet;
+                vacanteFiltrate.push_back(pachet);
             }
         }
 
-        if (!existaVacanteInBuget) {
+        if (vacanteFiltrate.empty()) {
             std::cout << "Nu exista pachete disponibile in bugetul specificat.\n";
             return;
         }
@@ -84,17 +99,6 @@ Meniu::Meniu() : utilizator(nullptr),transportCurent(nullptr) {}
         if (alegere <= 0) {
             std::cout << "Anulare.\n";
             return;
-        }
-
-        std::vector<std::shared_ptr<Vacanta>> vacanteFiltrate;
-        for (const auto& pachet : agentie.getPachete()) {
-            if ((tipVacanta == "Plaja" && dynamic_cast<CityBreakPlaja*>(pachet.get())) ||
-                (tipVacanta == "Munte" && dynamic_cast<CityBreakMunte*>(pachet.get())) ||
-                (tipVacanta == "Croaziera" && dynamic_cast<Croaziera*>(pachet.get()))) {
-                if (pachet->getPret() <= bugetMaxim) {
-                    vacanteFiltrate.push_back(pachet);
-                }
-            }
         }
 
         if (alegere > (int)vacanteFiltrate.size()) {
@@ -209,34 +213,9 @@ if (cazariDisponibile.empty()) {
                     }
                     if (cazareSelectata) {
                         std::cout << "\nOptiuni suplimentare:\n";
-                        char optiune;
-
-                        do {
-                            std::cout << "Doriti mic dejun? (d/n): ";
-                            std::cin >> optiune;
-                            if (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N') {
-                                std::cout << "Optiune invalida! Va rugam sa introduceti 'd' sau 'n'.\n";
-                            }
-                        } while (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N');
-                        cazareSelectata->setMicDejun(optiune == 'd' || optiune == 'D');
-
-                        do {
-                            std::cout << "Doriti demipensiune? (d/n): ";
-                            std::cin >> optiune;
-                            if (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N') {
-                                std::cout << "Optiune invalida! Va rugam sa introduceti 'd' sau 'n'.\n";
-                            }
-                        } while (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N');
-                        cazareSelectata->setDemipensiune(optiune == 'd' || optiune == 'D');
-
-                        do {
-                            std::cout << "Doriti all inclusive? (d/n): ";
-                            std::cin >> optiune;
-                            if (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N') {
-                                std::cout << "Optiune invalida! Va rugam sa introduceti 'd' sau 'n'.\n";
-                            }
-                        } while (optiune != 'd' && optiune != 'D' && optiune != 'n' && optiune != 'N');
-                        cazareSelectata->setAllInclusive(optiune == 'd' || optiune == 'D');
+                        cazareSelectata->setMicDejun(citesteDaNu("Doriti mic dejun? (d/n): "));
+                        cazareSelectata->setDemipensiune(citesteDaNu("Doriti demipensiune? (d/n): "));
+                        cazareSelectata->setAllInclusive(citesteDaNu("Doriti all inclusive? (d/n): "));
 
                         double pretCazare = cazareSelectata->calculeazaPret(vacantaSelectata->getDurataZile(), nrBilete);
                         pretTotal += pretCazare;
@@ -297,11 +276,9 @@ if (cazariDisponibile.empty()) {
         } else {
             std::cout << "Nu ai nicio rezervare activă pentru niciun mijloc de transport!\n";
         }
-    };
+    }
 
 void Meniu::executa(AgentieVacante& agentie) {
-    std::string nume;
-    Autobuz autobuz(20, nume, 120);
     AutentificareManager manager;
 
     while (true) {
@@ -418,33 +395,9 @@ void Meniu::selecteazaTransport(int nrBilete, const std::string& tipVacanta) {
 
         auto avionSelectat = managerAvioane.selecteazaTransport(index);
         if (avionSelectat) {
-            transportCurent = avionSelectat;
-            transporturiRezervate[utilizator->getUsername()] = transportCurent;
-            std::cout << "Ai selectat avionul: " << avionSelectat->getNume() << "\n";
-            avionSelectat->afiseazaDisponibilitate();
-            for (int i = 0; i < nrBilete; ++i) {
-                int loc;
-                std::cout << "Introdu numarul locului pentru biletul " << i + 1 << ": ";
-                std::cin >> loc;
-                avionSelectat->rezervaLoc(loc);
-                avionSelectat->afiseazaDisponibilitate();
-                utilizator->adaugaPuncte(50);
-            }
+            rezervaLocuri(avionSelectat, nrBilete, "avionul");
             avionSelectat->ruleazaJocAvioane();
-
-            int nrPersoane;
-            char esteCopilChar;
-            bool esteCopil;
-
-            std::cout << "Cate persoane sunt in grup? ";
-            std::cin >> nrPersoane;
-
-            std::cout << "Este pentru copil? (d/n): ";
-            std::cin >> esteCopilChar;
-            esteCopil = (esteCopilChar == 'd' || esteCopilChar == 'D');
-
-            double pretFinal = avionSelectat->calculeazaReducere(nrPersoane, esteCopil);
-            std::cout << "Pret final cu reduceri aplicate: " << pretFinal << " lei\n";
+            afiseazaPretCuReducere(*avionSelectat);
         }
     } else if (alegere == 2) {
         managerAutobuze.afiseazaTransporturi();
@@ -454,34 +407,25 @@ void Meniu::selecteazaTransport(int nrBilete, const std::string& tipVacanta) {
 
         auto autobuzSelectat = managerAutobuze.selecteazaTransport(index);
         if (autobuzSelectat) {
-            transportCurent = autobuzSelectat;
-            transporturiRezervate[utilizator->getUsername()] = transportCurent;
-            std::cout << "Ai selectat autobuzul: " << autobuzSelectat->getNume() << "\n";
-            autobuzSelectat->afiseazaDisponibilitate();
-            for (int i = 0; i < nrBilete; ++i) {
-                int loc;
-                std::cout << "Introdu numarul locului pentru biletul " << i + 1 << ": ";
-                std::cin >> loc;
-                autobuzSelectat->rezervaLoc(loc);
-                autobuzSelectat->afiseazaDisponibilitate();
-                utilizator->adaugaPuncte(50);
-            }
-
-            int nrPersoane;
-            char esteCopilChar;
-            bool esteCopil;
-
-            std::cout << "Cate persoane sunt in grup? ";
-            std::cin >> nrPersoane;
-
-            std::cout << "Este pentru copil? (d/n): ";
-            std::cin >> esteCopilChar;
-            esteCopil = (esteCopilChar == 'd' || esteCopilChar == 'D');
-
-            double pretFinal = autobuzSelectat->calculeazaReducere(nrPersoane, esteCopil);
-            std::cout << "Pret final cu reduceri aplicate: " << pretFinal << " lei\n";
+            rezervaLocuri(autobuzSelectat, nrBilete, "autobuzul");
+            afiseazaPretCuReducere(*autobuzSelectat);
         }
     } else {
         std::cout << "Alegere invalida.\n";
     }
-};
+}
+
+void Meniu::rezervaLocuri(const std::shared_ptr<Transport>& transport, int nrBilete, const std::string& descriere) {
+    transportCurent = transport;
+    transporturiRezervate[utilizator->getUsername()] = transportCurent;
+    std::cout << "Ai selectat " << descriere << ": " << transport->getNume() << "\n";
+    transport->afiseazaDisponibilitate();
+    for (int i = 0; i < nrBilete; ++i) {
+        int loc;
+        std::cout << "Introdu numarul locului pentru biletul " << i + 1 << ": ";
+        std::cin >> loc;
+        transport->rezervaLoc(loc);
+        transport->afiseazaDisponibilitate();
+        utilizator->adaugaPuncte(50);
+    }
+}

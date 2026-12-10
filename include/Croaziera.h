@@ -1,31 +1,19 @@
-
 #ifndef CROAZIERA_H
 #define CROAZIERA_H
+
 #include "Vacanta.h"
-#include <iostream>
-#include <string>
 
 class Croaziera : public Vacanta {
-private:
-    int bileteDisponibile;
+protected:
+    std::string mesajOras() const override;
+    std::string mesajData() const override;
 
 public:
-    Croaziera(const std::string& destinatie, int durata, const std::string& oras,
-              const std::string& dataPlecare, double pret, int bilete);
-
-    Croaziera();
-
-    Croaziera(const Croaziera& other);
-
-    bool esteOrasul(std::string orasCautat) const override;
-
-    int getBileteDisponibile() const override;
-
-    bool rezervaBilet() override;
+    using Vacanta::Vacanta;
 
     void print(std::ostream& os) const override;
-
-    friend std::istream& operator>>(std::istream& in, Croaziera& pachet);
+    std::string getTip() const override;
+    std::shared_ptr<Vacanta> clone() const override;
 };
 
 #endif //CROAZIERA_H

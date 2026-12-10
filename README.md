@@ -1,55 +1,84 @@
 # Travel Agency Management System (C++ OOP)
 
-A robust, object-oriented console application developed in Modern C++ simulating a full-fledged Travel Agency ecosystem. The system features role-based access control (Visitor vs. Organizer), dynamic booking management, transport and accommodation selection, and integrated statistics tracking.
+A console application written in C++ that simulates a travel agency. Users log in as a **visitor** or an **organizer** and get a menu tailored to their role: visitors browse and book vacation packages, organizers add and duplicate packages.
+
+All data is kept in memory for the duration of a run.
 
 ---
 
-## Key Features
+## Features
 
-### Role-Based Access Control
-Upon launch, users authenticate and navigate through tailored interactive menus based on their assigned role:
+### Authentication
+* Login with username and password, with up to 3 attempts.
+* Entering an unknown username starts registration, where the new user chooses the visitor or organizer role.
+* Demo account: `mara` / `parola123` (visitor).
 
-#### **1. Visitor Interface**
-* **Browse & Filter Offers:** View all packages or filter dynamically by destination, price range, dates, or specific categories (*Mountain City Breaks, Beach Getaways, Cruises*).
-* **Smart Booking System:** Reserve vacation packages with real-time seat availability limits.
-* **Transport & Accommodation Selection:** Interactively select preferred transport (bus, flight seats) and view detailed hotel amenities/star ratings.
-* **Ticket Management:** View booked tickets and cancel specific transport reservations with seat release logic.
-* **Price Sorting:** Sort available packages in ascending order for budget optimization.
-* **Gamified Loyalty System:** Earn 50 reward points per booking; automatically unlocks surprise rewards upon reaching 100 points.
-* **Interactive Mini-Game:** *"Flight Agency Race"* — an interactive mini-simulation comparing flight speeds across various airlines.
+### Visitor
+* List all packages, labeled by type (beach city break, mountain city break, cruise).
+* Search packages by city.
+* Show packages of a single type.
+* Show packages sorted by price, ascending.
+* Book a vacation:
+  * choose a category and a maximum budget, then pick one of the matching packages;
+  * see the accommodation registered for that destination;
+  * choose the number of tickets and optionally apply a promo code (`REDUCERE20`, `REDUCERE25`);
+  * choose transport: plane or bus with a seat map and seat selection (for cruises the ship is included);
+  * choose an accommodation (hotel or villa) with optional breakfast, half board or all inclusive (included for cruises).
+* View booked trips.
+* Cancel a reserved transport seat.
+* Loyalty points: 50 points per reserved seat; at 100 points the user receives a random gift.
+* Plane race mini-game during flight booking: bet on the winning airline to earn points.
+* Booking statistics are shown after each booking: total bookings, total sales, bookings per destination and the most popular destination.
 
-#### **2. Organizer / Admin Interface**
-* **Package Management:** Add new vacation packages with custom parameters (destination, date, price, available tickets, type).
-* **Inventory Overview:** Track and list all active, fully booked, or archived packages.
-
-#### **3. Analytics & Statistics Module**
-* Total tickets sold across all categories.
-* Most popular destinations and most booked vacation types.
-* Total loyalty points accumulated across all user profiles.
+### Organizer
+* Add a new package (beach, mountain or cruise) from the console.
+* List all packages and duplicate an existing one with a new start date (validated, format `DD-MM-YYYY`).
 
 ---
 
-## Technical Architecture & C++ Concepts
+## OOP concepts used
 
-This project demonstrates advanced Object-Oriented Programming (OOP) paradigms and Modern C++ best practices:
-
-| Concept | Implementation Details |
+| Concept | Where |
 | :--- | :--- |
-| **Polymorphism & Virtual Functions** | Abstract base classes driving dynamic dispatch for varied vacation package types (*Cruises, City Breaks*). |
-| **Inheritance & Class Hierarchies** | Clean structural relationships, leveraging `upcasting` and `downcasting` for domain-specific behavior. |
-| **Memory Management** | Usage of **Smart Pointers** (`std::unique_ptr`, `std::shared_ptr`) ensuring strict ownership semantics and zero memory leaks. |
-| **Standard Template Library (STL)** | Heavy utilization of `std::vector`, `std::map`, and custom templates for generic data structure handling and sorting algorithms. |
-| **Operator Overloading** | Overloaded stream operators (`<<`, `>>`) and comparison operators for seamless console I/O and custom sorting. |
+| **Abstract classes & polymorphism** | `Vacanta` (`print`, `getTip`, `clone`), `Transport` (`print`), `Utilizator` (`afiseazaMeniu`), virtual `Cazare::calculeazaPret` overridden by `Hotel` and `Vila` |
+| **Inheritance** | `CityBreakPlaja` / `CityBreakMunte` / `Croaziera` from `Vacanta`; `Avion` / `Autobuz` / `Vapor` from `Transport`; `Hotel` / `Vila` from `Cazare`; `Vizitator` / `Organizator` from `Utilizator` |
+| **Smart pointers** | `std::shared_ptr` for packages, users, transport and accommodation |
+| **Templates** | `TransportManager<T>` for managing each kind of transport |
+| **Operator overloading** | `<<` and `>>` for packages and users, `<` for sorting packages by price |
+| **Exceptions** | `BileteEpuizateException`, `DataInvalidaException` |
+| **Design patterns** | Singleton (`Meniu`, `Statistici`), Factory (`PachetFactory`), Prototype (`Vacanta::clone`) |
+| **STL** | `std::vector`, `std::map`, `std::list`, `std::sort`, `std::max_element` |
 
 ---
+
+## Project structure
+
+```
+include/   class declarations
+src/       implementations and main.cpp
+tastatura.txt   sample input used for automated runs in CI
+```
+
+---
+
+## Build & run
 
 ### Prerequisites
-* A C++ compiler supporting **C++17** or higher (`g++`, `clang++`, or MSVC).
-* CMake (optional, for build systems) or any modern IDE (VS Code, CLion, Visual Studio).
+* A compiler with **C++23** support (GCC 12+, Clang 16+, MSVC 19.3x+)
+* **CMake 3.26** or newer
 
-### Build & Execution
+### Steps
+```bash
+git clone https://github.com/maracaramidaru/proiect.poo.git
+cd proiect.poo
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+./build/oop
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/maracaramidaru/proiect.poo.git
-   cd proiect.poo
+On Windows with MSVC the executable is in `build/Debug/oop.exe`.
+
+To run with the sample input:
+```bash
+./build/oop < tastatura.txt
+```

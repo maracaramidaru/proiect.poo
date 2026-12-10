@@ -1,10 +1,9 @@
-
 #include <memory>
-#include "../include/AgentieVacante.h"
-#include "../include/Hotel.h"
-#include "../include/Vila.h"
-#include "../include/Enumerari.h"
-#include "../include/Meniu.h"
+#include "AgentieVacante.h"
+#include "Hotel.h"
+#include "Vila.h"
+#include "Enumerari.h"
+#include "Meniu.h"
 
 int main() {
     AgentieVacante agentie;
@@ -29,8 +28,8 @@ int main() {
     vilaVenetia->adaugaFacilitate("Vedere la canal");
     agentie.getGestiuneCazari().adaugaCazare("Italia", vilaVenetia);
 
-    agentie.adaugaPachet(TipVacanta::CityBreakPlaja, "Grecia", "2025-06-10", 7, 2500.0, "Atena", 15);
-    agentie.adaugaPachet(TipVacanta::CityBreakMunte, "Innsbruck", "2025-07-01", 5, 1800.0, "Innsbruck", 13);
+    agentie.adaugaPachet(TipVacanta::CityBreakPlaja, "Grecia", "10-06-2025", 7, 2500.0, "Atena", 15);
+    agentie.adaugaPachet(TipVacanta::CityBreakMunte, "Innsbruck", "01-07-2025", 5, 1800.0, "Innsbruck", 13);
     agentie.adaugaPachet(TipVacanta::CityBreakPlaja, "Italia", "10-11-2025", 10, 4000.0, "Venetia", 20);
     agentie.adaugaPachet(TipVacanta::Croaziera, "Franta", "12-08-2025", 3, 1000.0, "Cannes", 10);
     agentie.adaugaPachet(TipVacanta::CityBreakMunte, "Elvetia", "10-03-2026",5,1200.0, "Bern", 7);

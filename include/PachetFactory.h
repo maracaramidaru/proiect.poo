@@ -1,4 +1,3 @@
-
 #ifndef PACHETFACTORY_H
 #define PACHETFACTORY_H
 
@@ -6,9 +5,7 @@
 #include <string>
 #include "Vacanta.h"
 #include "Enumerari.h"
-#include "CityBreakMunte.h"
-#include "CityBreakPlaja.h"
-#include "Croaziera.h"
+
 class PachetFactory {
 public:
     static std::shared_ptr<Vacanta> creeazaPachet(

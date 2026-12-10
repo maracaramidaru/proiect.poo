@@ -1,21 +1,12 @@
 #include "Transport.h"
-#include "TransportManager.h"
-#include <iostream>
 #include <algorithm>
-#include <string>
-#include <vector>
-#include <list>
 
-
-Transport::Transport(int nrLocuri) :  numarLocuri(nrLocuri) {
-    locuri.resize(nrLocuri, false);
-}
-Transport::Transport(int nrLocuri, const std::string& nume)
-    : numarLocuri(nrLocuri), nume(nume) {
+Transport::Transport(int nrLocuri, const std::string& nume, double pretCursa)
+    : numarLocuri(nrLocuri), nume(nume), pretCursa(pretCursa) {
     locuri.resize(nrLocuri, false);
 }
 
-Transport::~Transport() {}
+Transport::~Transport() = default;
 
 std::ostream& operator<<(std::ostream& os, const Transport& t) {
     t.print(os);
@@ -24,6 +15,17 @@ std::ostream& operator<<(std::ostream& os, const Transport& t) {
 
 const std::string& Transport::getNume() const {
     return nume;
+}
+
+double Transport::getPretCursa() const {
+    return pretCursa;
+}
+
+double Transport::calculeazaReducere(int nrPersoane, bool copil) const {
+    double reducere = 0.0;
+    if (copil) reducere += 0.25;
+    if (nrPersoane >= 20) reducere += 0.10;
+    return pretCursa * (1.0 - reducere);
 }
 
 void Transport::rezervaLoc(int loc) {

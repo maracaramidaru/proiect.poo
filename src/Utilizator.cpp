@@ -1,13 +1,9 @@
 #include "Utilizator.h"
-#include "Transport.h"
-#include "Vacanta.h"
-Utilizator::Utilizator() {}
 
 Utilizator::Utilizator(const std::string& u, const std::string& p, const std::string& r)
     : rol(r), username(u), parola(p) {}
 
-
-Utilizator::~Utilizator() {}
+Utilizator::~Utilizator() = default;
 
 void Utilizator::scadePuncte(int nrPuncte) {
     puncte -= nrPuncte;
@@ -69,9 +65,6 @@ void Utilizator::adaugaBilet(const std::shared_ptr<Vacanta>& bilet) {
     bileteRezervate.push_back(bilet);
 }
 
-// void Utilizator::setParola(const std::string& newParola) {
-//     parola = newParola;
-// }
 void Utilizator::setUsername(const std::string& newUsername) {
     username = newUsername;
 }

@@ -1,41 +1,16 @@
 #include "Croaziera.h"
-#include <iostream>
-#include <string>
-#include "Vacanta.h"
-Croaziera::Croaziera(const std::string& destinatie, int durata, const std::string& oras,
-                     const std::string& dataPlecare, double pret, int bilete)
 
-    : Vacanta(destinatie, dataPlecare, durata, pret, oras),
-      bileteDisponibile(bilete) {}
-
-Croaziera::Croaziera()
-    : Vacanta("Destinatie necunoscuta", "01-01-2025", 7, 1000, "Necunoscut"),
-      bileteDisponibile(0) {}
-
-Croaziera::Croaziera(const Croaziera& other)
-    : Vacanta(other), bileteDisponibile(other.bileteDisponibile) {}
-
-bool Croaziera::esteOrasul(std::string orasCautat) const {
-    return oras == orasCautat;
+std::string Croaziera::mesajOras() const {
+    return "Introdu orasul de imbarcare: ";
 }
 
-int Croaziera::getBileteDisponibile() const {
-    return bileteDisponibile;
-}
-
-bool Croaziera::rezervaBilet() {
-    if (getBileteDisponibile() > 0) {
-        --bileteDisponibile;
-        std::cout << "Bilet rezervat! Bilete ramase: " << bileteDisponibile << "\n";
-        return true;
-    } else {
-        throw BileteEpuizateException();
-    }
+std::string Croaziera::mesajData() const {
+    return "Introdu data de plecare: ";
 }
 
 void Croaziera::print(std::ostream& os) const {
     os << "Croaziera:\n";
-    os << "Destiatia: " << destinatie << "\n";
+    os << "Destinatia: " << destinatie << "\n";
     os << "Data plecare: " << dataIncepere << "\n";
     os << "Durata: " << durataZile << " zile\n";
     os << "Oras imbarcare: " << oras << "\n";
@@ -48,46 +23,10 @@ void Croaziera::print(std::ostream& os) const {
     }
 }
 
-std::istream& operator>>(std::istream& in, Croaziera& pachet) {
-    std::cout << "Introdu destinatia: ";
-    in.ignore();
-    if (!std::getline(in, pachet.destinatie)) {
-        in.clear();
-        return in;
-    }
+std::string Croaziera::getTip() const {
+    return "Croaziera";
+}
 
-    std::cout << "Introdu durata (zile): ";
-    if (!(in >> pachet.durataZile)) {
-        in.clear();
-        return in;
-    }
-    in.ignore();
-
-    std::cout << "Introdu orasul de imbarcare: ";
-    if (!std::getline(in, pachet.oras)) {
-        in.clear();
-        return in;
-    }
-
-    std::cout << "Introdu data de plecare: ";
-    if (!std::getline(in, pachet.dataIncepere)) {
-        in.clear();
-        return in;
-    }
-
-    std::cout << "Introdu pretul: ";
-    if (!(in >> pachet.pret)) {
-        in.clear();
-        return in;
-    }
-    in.ignore();
-
-    std::cout << "Introdu numarul de bilete disponibile: ";
-    if (!(in >> pachet.bileteDisponibile)) {
-        in.clear();
-        return in;
-    }
-    in.ignore();
-
-    return in;
+std::shared_ptr<Vacanta> Croaziera::clone() const {
+    return std::make_shared<Croaziera>(*this);
 }

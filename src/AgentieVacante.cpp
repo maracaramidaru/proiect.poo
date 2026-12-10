@@ -1,12 +1,13 @@
 #include "AgentieVacante.h"
-#include "Enumerari.h"
-#include "Vacanta.h"
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <limits>
 #include "CityBreakPlaja.h"
 #include "CityBreakMunte.h"
 #include "Croaziera.h"
 #include "Exceptii.h"
 #include "PachetFactory.h"
-
 
 GestiuneCazari& AgentieVacante::getGestiuneCazari() {
     return gestiuneCazari;
@@ -21,21 +22,20 @@ void AgentieVacante::citestePachet() {
     std::cout << "Introdu tipul pachetului (Plaja/Munte/Croaziera): ";
     std::cin >> tip;
 
+    std::shared_ptr<Vacanta> pachet;
     if (tip == "Plaja") {
-        CityBreakPlaja pachet;
-        std::cin >> pachet;
-        pachete.push_back(std::make_shared<CityBreakPlaja>(pachet));
+        pachet = std::make_shared<CityBreakPlaja>();
     } else if (tip == "Munte") {
-        CityBreakMunte pachet;
-        std::cin >> pachet;
-        pachete.push_back(std::make_shared<CityBreakMunte>(pachet));
+        pachet = std::make_shared<CityBreakMunte>();
     } else if (tip == "Croaziera") {
-        Croaziera pachet;
-        std::cin >> pachet;
-        pachete.push_back(std::make_shared<Croaziera>(pachet));
+        pachet = std::make_shared<Croaziera>();
     } else {
         std::cout << "Tip invalid!\n";
+        return;
     }
+
+    std::cin >> *pachet;
+    pachete.push_back(pachet);
 }
 
 void AgentieVacante::cautaDupaOras(const std::string& orasCautat) const {
@@ -77,15 +77,7 @@ void AgentieVacante::sorteazaVacanteDupaPret() {
 void AgentieVacante::afiseazaPacheteDupaTip(const std::string& tip) const {
     bool gasit = false;
     for (const auto& pachet : pachete) {
-        if (tip == "Munte" && std::dynamic_pointer_cast<CityBreakMunte>(pachet)) {
-            std::cout << *pachet;
-            gasit = true;
-        }
-        else if (tip == "Plaja" && std::dynamic_pointer_cast<CityBreakPlaja>(pachet)) {
-            std::cout << *pachet;
-            gasit = true;
-        }
-        else if (tip == "Croaziera" && std::dynamic_pointer_cast<Croaziera>(pachet)) {
+        if (pachet->getTip() == tip) {
             std::cout << *pachet;
             gasit = true;
         }
@@ -102,15 +94,10 @@ void AgentieVacante::listeazaPachete(const AutentificareManager& manager) {
 
     std::cout << "\n--- Lista de pachete ---\n";
     for (size_t i = 0; i < pachete.size(); ++i) {
-        std::cout << i + 1 << ". ";
-        if (std::dynamic_pointer_cast<CityBreakMunte>(pachete[i]))
-            std::cout << "[MUNTE] ";
-        else if (std::dynamic_pointer_cast<CityBreakPlaja>(pachete[i]))
-            std::cout << "[PLAJA] ";
-        else if (std::dynamic_pointer_cast<Croaziera>(pachete[i]))
-            std::cout << "[CROAZIERA] ";
-
-        std::cout << *pachete[i];
+        std::string eticheta = pachete[i]->getTip();
+        std::transform(eticheta.begin(), eticheta.end(), eticheta.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+        std::cout << i + 1 << ". [" << eticheta << "] " << *pachete[i];
     }
 
     auto utilizatorCurent = manager.getUtilizatorCurent();
@@ -130,19 +117,7 @@ void AgentieVacante::listeazaPachete(const AutentificareManager& manager) {
                 return;
             }
 
-            std::shared_ptr<Vacanta> pachetSelectat = pachete[index - 1];
-            std::shared_ptr<Vacanta> pachetNou;
-
-            if (auto plaja = std::dynamic_pointer_cast<CityBreakPlaja>(pachetSelectat)) {
-                CityBreakPlaja copie = *plaja;
-                pachetNou = std::make_shared<CityBreakPlaja>(copie);
-            } else if (auto munte = std::dynamic_pointer_cast<CityBreakMunte>(pachetSelectat)) {
-                CityBreakMunte copie = *munte;
-                pachetNou = std::make_shared<CityBreakMunte>(copie);
-            } else if (auto croaziera = std::dynamic_pointer_cast<Croaziera>(pachetSelectat)) {
-                Croaziera copie = *croaziera;
-                pachetNou = std::make_shared<Croaziera>(copie);
-            }
+            std::shared_ptr<Vacanta> pachetNou = pachete[index - 1]->clone();
             if (pachetNou) {
                 std::string dataNoua;
 

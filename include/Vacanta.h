@@ -9,24 +9,33 @@
 
 class Vacanta {
 protected:
-     std::string destinatie;
-     std::string dataIncepere;
+    std::string destinatie;
+    std::string dataIncepere;
     int durataZile;
     double pret;
-     std::string oras;
+    std::string oras;
+    int bileteDisponibile;
     std::shared_ptr<Cazare> cazare;
 
+    virtual std::string mesajOras() const;
+    virtual std::string mesajData() const;
+
 public:
-    Vacanta(std::string destinatie, std::string dataIncepere, int durataZile, double pret, std::string oras);
-    Vacanta(double p);
+    Vacanta();
+    Vacanta(const std::string& destinatie, int durataZile, const std::string& oras,
+            const std::string& dataIncepere, double pret, int bilete);
     virtual ~Vacanta();
 
-    virtual void print(std::ostream& os) const = 0;
-    virtual bool esteOrasul(std::string orasCautat) const = 0;
-    virtual bool rezervaBilet() = 0;
-    virtual int getBileteDisponibile() const = 0;
+    Vacanta(const Vacanta& other);
+    Vacanta& operator=(const Vacanta& other);
 
-    friend std::ostream& operator<<(std::ostream& os, const Vacanta& v);
+    virtual void print(std::ostream& os) const = 0;
+    virtual std::string getTip() const = 0;
+    virtual std::shared_ptr<Vacanta> clone() const = 0;
+
+    bool esteOrasul(const std::string& orasCautat) const;
+    bool rezervaBilet();
+    int getBileteDisponibile() const;
 
     double getPret() const;
     int getDurataZile() const;
@@ -35,12 +44,10 @@ public:
     bool operator<(const Vacanta& other) const;
 
     void setDataIncepere(const std::string& dataNoua);
-
-    Vacanta(const Vacanta& other);
-    Vacanta& operator=(const Vacanta& other);
-
     void setCazare(std::shared_ptr<Cazare> cazareNoua);
 
+    friend std::ostream& operator<<(std::ostream& os, const Vacanta& v);
+    friend std::istream& operator>>(std::istream& in, Vacanta& pachet);
 };
 
 #endif // VACANTA_H

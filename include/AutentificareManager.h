@@ -1,11 +1,8 @@
-
 #ifndef AUTENTIFICATORMANAGER_H
 #define AUTENTIFICATORMANAGER_H
 
 #include <memory>
-#include <iostream>
-#include <string>
-#include <limits>
+#include <vector>
 #include "Utilizator.h"
 
 class AutentificareManager {
@@ -15,10 +12,9 @@ private:
 
 
 public:
-    AutentificareManager() ;
+    AutentificareManager();
 
     void login();
-    void setUsername(std::string username);
     std::shared_ptr<Utilizator> getUtilizatorCurent() const;
 
     bool esteAutentificat() const;

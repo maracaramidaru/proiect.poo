@@ -18,7 +18,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # You aren't supposed to be using this, but convenience...
 file(GLOB_RECURSE SOURCES RELATIVE ${CMAKE_SOURCE_DIR} "src/*")
 file(GLOB_RECURSE HEADERS RELATIVE ${CMAKE_SOURCE_DIR} "include/*")
-file(GLOB_RECURSE TESTS RELATIVE ${CMAKE_SOURCE_DIR} "test/*.cpp")
 include_directories(include)
 include_directories(src)
 
@@ -105,24 +104,6 @@ include(cmake/CopyHelper.cmake)
 
 ###############################################################################
 
-# external dependencies with FetchContent
-include(FetchContent)
-#
-# set(FETCHCONTENT_QUIET OFF)
-# set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
-#
-# NOTE: Also update env vars used for caching in
-#         - .github/actions/configure-cmake/action.yml
-#         - .github/workflows/cmake.yml
- FetchContent_Declare(
-         googletest
-         URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
- )
-#
-FetchContent_MakeAvailable(googletest)
-
-###############################################################################
-
 # external dependencies with find_package
 
 # find_package(Threads REQUIRED)
@@ -130,32 +111,7 @@ FetchContent_MakeAvailable(googletest)
 ###############################################################################
 
 # NOTE: update executable name in .github/workflows/cmake.yml:25 when changing name here
-add_executable(${MAIN_EXECUTABLE_NAME} src/main.cpp ${SOURCES}
-    include/AgentieVacante.h
-    include/AutentificareManager.h
-    include/Autobuz.h
-    include/Avion.h
-    include/Bilet.h
-    include/Cazare.h
-    include/CityBreakMunte.h
-    include/CityBreakPlaja.h
-    include/Croaziera.h
-    include/Enumerari.h
-    include/Exceptii.h
-    include/GestiuneCazari.h
-    include/Hotel.h
-    include/Meniu.h
-    include/Organizator.h
-    include/PachetFactory.h
-    include/Statistici.h
-    include/Transport.h
-    include/TransportManager.h
-    include/Utilizator.h
-    include/Vacanta.h
-    include/ValidatorData.h
-    include/Vapor.h
-    include/Vila.h
-    include/Vizitator.h)
+add_executable(${MAIN_EXECUTABLE_NAME} ${SOURCES} ${HEADERS})
 
 # NOTE: Add all defined targets (e.g. executables, libraries, etc. )
 # NOTE: RUN_SANITIZERS is optional, if it's not present it will default to true
@@ -183,22 +139,6 @@ if(APPLE)
 endif()
 
 ###############################################################################
-#enable_testing()
-#
-#add_executable(
-#        test_oop
-#        ${HEADERS}
-#        ${TESTS}
-#        ${SOURCES}
-#)
-#
-#target_link_libraries(
-#        test_oop
-#        GTest::gtest_main
-#)
-#
-#include(GoogleTest)
-#gtest_discover_tests(test_oop)
 copy_files(FILES tastatura.txt COPY_TO_DESTINATION TARGET_NAME ${MAIN_EXECUTABLE_NAME})
 # copy_files(FILES tastatura.txt config.json DIRECTORY images sounds COPY_TO_DESTINATION TARGET_NAME ${MAIN_EXECUTABLE_NAME})
 # copy_files(DIRECTORY images sounds COPY_TO_DESTINATION TARGET_NAME ${MAIN_EXECUTABLE_NAME})

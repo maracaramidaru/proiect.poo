@@ -24,7 +24,6 @@ private:
     };
 
 public:
-    Utilizator();
     Utilizator(const std::string& u, const std::string& p, const std::string& r = "vizitator");
 
     virtual void afiseazaMeniu() const = 0;

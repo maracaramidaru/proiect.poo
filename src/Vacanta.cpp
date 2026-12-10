@@ -1,26 +1,66 @@
 #include "Vacanta.h"
+#include "Exceptii.h"
 #include <iostream>
 #include <string>
-#include <numeric>
-#include "ValidatorData.h"
-#include "Cazare.h"
 
-Vacanta::Vacanta(std::string destinatie, std::string dataIncepere, int durataZile, double pret, std::string oras)
+Vacanta::Vacanta()
+    : Vacanta("Destinatie necunoscuta", 7, "Necunoscut", "01-01-2025", 1000, 0) {}
+
+Vacanta::Vacanta(const std::string& destinatie, int durataZile, const std::string& oras,
+                 const std::string& dataIncepere, double pret, int bilete)
     : destinatie(destinatie),
       dataIncepere(dataIncepere),
       durataZile(durataZile),
       pret(pret),
       oras(oras),
-      cazare(nullptr) {
+      bileteDisponibile(bilete),
+      cazare(nullptr) {}
+
+Vacanta::~Vacanta() = default;
+
+Vacanta::Vacanta(const Vacanta& other)
+    : destinatie(other.destinatie),
+      dataIncepere(other.dataIncepere),
+      durataZile(other.durataZile),
+      pret(other.pret),
+      oras(other.oras),
+      bileteDisponibile(other.bileteDisponibile) {}
+
+Vacanta& Vacanta::operator=(const Vacanta& other) {
+    if (this != &other) {
+        destinatie = other.destinatie;
+        dataIncepere = other.dataIncepere;
+        durataZile = other.durataZile;
+        pret = other.pret;
+        oras = other.oras;
+        bileteDisponibile = other.bileteDisponibile;
+    }
+    return *this;
 }
-Vacanta::Vacanta(double p) : durataZile(0), pret(p) {}
 
+std::string Vacanta::mesajOras() const {
+    return "Introdu orasul: ";
+}
 
-Vacanta::~Vacanta() {}
+std::string Vacanta::mesajData() const {
+    return "Introdu data de incepere: ";
+}
 
-std::ostream& operator<<(std::ostream& os, const Vacanta& v) {
-    v.print(os);
-    return os;
+bool Vacanta::esteOrasul(const std::string& orasCautat) const {
+    return oras == orasCautat;
+}
+
+bool Vacanta::rezervaBilet() {
+    if (bileteDisponibile > 0) {
+        --bileteDisponibile;
+        std::cout << "Bilet rezervat! Bilete ramase: " << bileteDisponibile << "\n";
+        return true;
+    }
+    throw BileteEpuizateException();
+}
+
+int Vacanta::getBileteDisponibile() const {
+    return bileteDisponibile;
 }
 
 double Vacanta::getPret() const {
@@ -36,31 +76,12 @@ const std::string& Vacanta::getDestinatie() const {
 }
 
 bool Vacanta::operator<(const Vacanta& other) const {
-    return this->getPret() < other.getPret();
+    return pret < other.pret;
 }
+
 void Vacanta::setDataIncepere(const std::string& dataNoua) {
     ValidatorData::valideazaData(dataNoua);
     dataIncepere = dataNoua;
-}
-
-
-Vacanta::Vacanta(const Vacanta& other)
-    : destinatie(other.destinatie),
-      dataIncepere(other.dataIncepere),
-      durataZile(other.durataZile),
-      pret(other.pret),
-      oras(other.oras) {
-}
-
-Vacanta& Vacanta::operator=(const Vacanta& other) {
-    if (this != &other) {
-        destinatie = other.destinatie;
-        dataIncepere = other.dataIncepere;
-        durataZile = other.durataZile;
-        pret = other.pret;
-        oras = other.oras;
-    }
-    return *this;
 }
 
 void Vacanta::setCazare(std::shared_ptr<Cazare> cazareNoua) {
@@ -68,4 +89,53 @@ void Vacanta::setCazare(std::shared_ptr<Cazare> cazareNoua) {
     if (cazare) {
         pret += cazare->calculeazaPret(durataZile, 1);
     }
+}
+
+std::ostream& operator<<(std::ostream& os, const Vacanta& v) {
+    v.print(os);
+    return os;
+}
+
+std::istream& operator>>(std::istream& in, Vacanta& pachet) {
+    std::cout << "Introdu destinatia: ";
+    in.ignore();
+    if (!std::getline(in, pachet.destinatie)) {
+        in.clear();
+        return in;
+    }
+
+    std::cout << "Introdu durata (zile): ";
+    if (!(in >> pachet.durataZile)) {
+        in.clear();
+        return in;
+    }
+    in.ignore();
+
+    std::cout << pachet.mesajOras();
+    if (!std::getline(in, pachet.oras)) {
+        in.clear();
+        return in;
+    }
+
+    std::cout << pachet.mesajData();
+    if (!std::getline(in, pachet.dataIncepere)) {
+        in.clear();
+        return in;
+    }
+
+    std::cout << "Introdu pretul: ";
+    if (!(in >> pachet.pret)) {
+        in.clear();
+        return in;
+    }
+    in.ignore();
+
+    std::cout << "Introdu numarul de bilete disponibile: ";
+    if (!(in >> pachet.bileteDisponibile)) {
+        in.clear();
+        return in;
+    }
+    in.ignore();
+
+    return in;
 }

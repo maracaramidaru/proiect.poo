@@ -1,8 +1,10 @@
 #include "Avion.h"
-
-Avion::Avion(int nrLocuri, const std::string& n, double pretC)
-    : Transport(nrLocuri, n), pretCursa(pretC) {}
-
+#include "Vizitator.h"
+#include <algorithm>
+#include <chrono>
+#include <cstdlib>
+#include <thread>
+#include <vector>
 
 void Avion::deplaseaza() {
     pozitie += rand() % 3 + 1;
@@ -17,21 +19,6 @@ void Avion::afiseaza(int lungime) const {
 
 int Avion::getPozitie() const {
     return pozitie;
-}
-
-const std::string& Avion::getNume() const {
-    return  nume;
-}
-
-double Avion::getPretCursa() const {
-    return pretCursa;
-}
-
-double Avion::calculeazaReducere(int nrPersoane, bool copil) const {
-    double reducere = 0.0;
-    if (copil) reducere += 0.25;
-    if (nrPersoane >= 20) reducere += 0.10;
-    return pretCursa * (1.0 - reducere);
 }
 
 void Avion::print(std::ostream& os) const {

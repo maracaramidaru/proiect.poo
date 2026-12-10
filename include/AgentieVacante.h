@@ -1,14 +1,10 @@
 #ifndef AGENTIEVACANTE_H
 #define AGENTIEVACANTE_H
 
-#include <vector>
 #include <memory>
-#include <algorithm>
+#include <string>
+#include <vector>
 #include "Vacanta.h"
-#include "CityBreakPlaja.h"
-#include "CityBreakMunte.h"
-#include "Croaziera.h"
-#include "PachetFactory.h"
 #include "GestiuneCazari.h"
 #include "AutentificareManager.h"
 #include "Enumerari.h"

@@ -2,10 +2,6 @@
 #include "CityBreakMunte.h"
 #include "CityBreakPlaja.h"
 #include "Croaziera.h"
-#include "Vacanta.h"
-#include <iostream>
-#include <string>
-#include <memory>
 
 std::shared_ptr<Vacanta> PachetFactory::creeazaPachet(
     TipVacanta tip,
@@ -16,7 +12,7 @@ std::shared_ptr<Vacanta> PachetFactory::creeazaPachet(
     const std::string& oras,
     int bilete)
 {
-    switch(tip) {
+    switch (tip) {
         case TipVacanta::CityBreakMunte:
             return std::make_shared<CityBreakMunte>(destinatie, durataZile, oras, dataIncepere, pret, bilete);
         case TipVacanta::CityBreakPlaja:
