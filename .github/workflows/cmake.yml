@@ -129,22 +129,6 @@ jobs:
             # This env runs valgrind
             runs_valgrind: true
 
-          - os: macos-15
-            c: clang
-            cxx: clang++
-            name: "macOS 15 Apple Clang"
-            cmake_flags: "-DUSE_ASAN=OFF"
-            # cmake_generator:
-            # This env runs address sanitizers
-            runs_asan: false
-
-          - os: macos-15
-            c: gcc-14
-            cxx: g++-14
-            name: "macOS 15 GCC 14"
-            # cmake_flags:
-            # cmake_generator: Ninja
-
           - os: windows-2022
             c: cl
             cxx: cl
