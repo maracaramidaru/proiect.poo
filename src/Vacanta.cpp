@@ -59,10 +59,6 @@ bool Vacanta::rezervaBilet() {
     throw BileteEpuizateException();
 }
 
-int Vacanta::getBileteDisponibile() const {
-    return bileteDisponibile;
-}
-
 double Vacanta::getPret() const {
     return pret;
 }

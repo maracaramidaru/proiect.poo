@@ -35,7 +35,6 @@ public:
 
     bool esteOrasul(const std::string& orasCautat) const;
     bool rezervaBilet();
-    int getBileteDisponibile() const;
 
     double getPret() const;
     int getDurataZile() const;
